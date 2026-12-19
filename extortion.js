@@ -123,7 +123,10 @@ const practice = [
 const revealed = new Set();
 
 let selected = idx('308-1');
-let view = ['map','reader','concordance','practice'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'map';
+let view = 'map';
+// Deep links: #map, #reader, #concordance, #practice, or #reader:308-3 to open a record by id.
+function readHash(){const [v,r]=location.hash.slice(1).split(':');if(['map','reader','concordance','practice'].includes(v))view=v;if(r&&idx(r)>=0)selected=idx(r)}
+readHash();
 let mapMode = 'world';
 let known = new Set();
 try { known = new Set(JSON.parse(localStorage.getItem('lexanvaya.308.known') || '[]')); } catch {}
@@ -251,6 +254,7 @@ function render(){
   document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{selected=idx(b.dataset.goto);mapMode='focus';show('map')});
 }
 
+addEventListener('hashchange',()=>{readHash();render();$('panel').scrollIntoView({block:'nearest'})});
 $('read').onclick = ()=>show('reader');
 $('known').onchange = e=>{const id=records[selected].id;e.target.checked?known.add(id):known.delete(id);try{localStorage.setItem('lexanvaya.308.known',JSON.stringify([...known]))}catch{};render()};
 $('closeEvidence').onclick = ()=>$('evidence').close();
