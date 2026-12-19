@@ -42,22 +42,6 @@ let mapMode='world';
 let traceStep=0;
 const route=[caseIndex,0,1,2];
 const steps=['Start with the judgment.', 'Paragraph 3 dates the commencement of Article 21A.', 'Section 2 of the amendment inserted Article 21A.', 'Section 3 of the same amendment replaced Article 45.'];
-const phone = matchMedia('(max-width: 600px)');
-const phonePoints = [[180,219],[80,127],[76,318],[282,127],[282,318],[180,43]];
-phone.addEventListener('change',()=>{if(view==='map')render()});
-function layout(){
- if(phone.matches && mapMode!=='focus')return phonePoints.map(([x,y])=>({x,y}));
- if(mapMode!=='focus')return records;
- const neighbors=links.filter(([a,b])=>a===selected||b===selected).map(([a,b])=>a===selected?b:a);
- return records.map((record,i)=>{
-  if(i===selected)return phone.matches?{x:180,y:195}:{x:360,y:185};
-  const n=neighbors.indexOf(i);
-  if(n<0)return record;
-  const angle=Math.PI*2*n/neighbors.length-Math.PI/2;
-  if(phone.matches)return {x:180+104*Math.cos(angle),y:195+124*Math.sin(angle)};
-  return {x:360+220*Math.cos(angle),y:185+123*Math.sin(angle)};
- });
-}
 function changeMode(mode){
  mapMode=mode;
  if(mode==='path'){traceStep=0;selected=route[0]}
@@ -69,61 +53,31 @@ function moveStep(delta){
  (next||$('pathEvidence')).focus();
 }
 const mapNodes=records.map(r=>({name:r.name,glyph:r.icon}));
+// Path mode traces judgment → Article 21A → 86th Amendment → Article 45, one step at a time.
+function tracedPairs(){return mapMode==='path'?route.slice(0,traceStep).map((id,k)=>[id,route[k+1]]):[]}
 function map(){
- if(LexMap.style!=='atlas')return `<div class="panelhead">Education &amp; the Constitution <span>${records.length} records</span></div><div class="mapModes">${LexMap.bar()}</div><div class="sky alt" id="altMap"></div><div class="legend">${LexMap.hint()}</div>`;
- const points=layout();
- const visible=new Set([selected]);
- links.forEach(([a,b])=>{if(a===selected)visible.add(b);if(b===selected)visible.add(a)});
- const lines=links.map(([a,b])=>{
-  const active=mapMode==='path'&&route.slice(0,traceStep).some((id,k)=>(a===id&&b===route[k+1])||(b===id&&a===route[k+1]));
-  if(active&&route.indexOf(a)>route.indexOf(b))[a,b]=[b,a];
-  const hidden=mapMode==='focus'&&a!==selected&&b!==selected;
-  return hidden?'':`<line data-line="${a}-${b}" class="edge ${active?'traced':''}" x1="${points[a].x}" y1="${points[a].y}" x2="${points[b].x}" y2="${points[b].y}"/>`;
- }).join('');
- const nodes=records.map((r,i)=>{
-  if(mapMode==='focus'&&!visible.has(i))return '';
-  return `<g tabindex="0" role="button" aria-label="${r.name}" data-node="${i}" class="star ${i===selected?'selected':''}" transform="translate(${points[i].x} ${points[i].y})"><circle r="29"/><text class="glyph" y="8">${r.icon}</text><text class="nodeLabel" x="${phone.matches?Math.max(100,Math.min(260,points[i].x))-points[i].x:0}" y="53">${r.name}</text></g>`;
- }).join('');
  const modes=['world','focus','path'].map(m=>`<button data-mode="${m}" aria-pressed="${m===mapMode}">${m==='path'?'Path':m}</button>`).join('');
- const edge=mapMode==='world'?'<g id="caseEdge" role="button" tabindex="0" aria-label="Inspect commencement evidence"><rect x="314" y="117" width="102" height="28" rx="12"/><text x="365" y="136" text-anchor="middle">Evidence ↗</text></g>':'';
- return `<div class="panelhead">Education &amp; the Constitution <span>${records.length} records</span></div><div class="mapModes"><div role="group" aria-label="Map layout">${modes}</div>${LexMap.bar()}</div><div class="sky"><svg viewBox="0 0 ${phone.matches?'360 390':'720 380'}" aria-label="Interactive constitutional map"><ellipse class="orbit" cx="${phone.matches?180:360}" cy="190" rx="${phone.matches?141:260}" ry="145"/>${lines}${phone.matches?edge.replace('id="caseEdge"','id="caseEdge" transform="translate(-185 6)"'):edge}${nodes}</svg></div><div class="legend">${mapMode==='path'?`<p aria-live="polite">Step ${traceStep+1} of ${route.length} · ${steps[traceStep]}</p><button id="back" ${traceStep===0?'disabled':''}>Previous</button> <button id="forward" ${traceStep===route.length-1?'disabled':''}>Next</button> <button id="pathEvidence">Judgment evidence ↗</button>`:mapMode==='focus'?'Select a neighbor to center its connections.':'Select a record or switch to Path to follow the education trail.'}</div>`;
-}
-function animateMap(previous){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const svg=document.querySelector('.sky svg');
- if(!svg)return;
- let moving=false;
- svg.querySelectorAll('[data-node]').forEach(node=>{
-  const from=previous.get(node.dataset.node);
-  if(from&&from!==node.getAttribute('transform')){
-   moving=true;
-   const translate=value=>value.replace(/translate\(([-.\d]+) ([-.\d]+)\)/,'translate($1px,$2px)');
-   node.animate([{transform:translate(from)},{transform:translate(node.getAttribute('transform'))}],{duration:420,easing:'ease-in-out'});
-  }
- });
- if(moving)svg.classList.add('moving');
+ const legend=mapMode==='path'?`<p aria-live="polite">Step ${traceStep+1} of ${route.length} · ${steps[traceStep]}</p><button id="back" ${traceStep===0?'disabled':''}>Previous</button> <button id="forward" ${traceStep===route.length-1?'disabled':''}>Next</button> <button id="pathEvidence">Judgment evidence ↗</button>`
+  :mapMode==='focus'?'Select a neighbour to centre its connections.'
+  :'Select a record, or switch to Path to follow the education trail. <button id="caseEdge" type="button">Judgment evidence ↗</button>';
+ return `<div class="panelhead">Education &amp; the Constitution <span>${records.length} records</span></div><div class="mapModes"><div role="group" aria-label="Map layout">${modes}</div></div><div class="sky m3dSlot" id="map3d"></div><div class="legend">${legend}</div>`;
 }
 function folio(r){return `<div class="paper"><label>Folio &nbsp;<select id="select">${records.map((v,i)=>`<option value="${i}" ${i===selected?'selected':''}>${v.name}</option>`).join('')}</select></label><h2>${r.title}</h2>${r.citation?`<p>${r.citation}</p>`:''}${r.quote?`<h3>Source excerpt</h3><blockquote>${r.quote}</blockquote>`:''}<h3>Editorial note</h3><p>${r.note}</p><a href="${r.source}" target="_blank" rel="noopener">Read official source ↗</a></div>`}
 function educationComparison(){return `<div class="paper"><h2>Article 45 through time</h2><p>Editorial comparison of the directive before and after section 3 of the Eighty-sixth Amendment.</p><div class="pair"><section><h3>Earlier provision</h3><p>The directive called for free and compulsory education up to age fourteen within ten years of the Constitution’s commencement.</p></section><section><h3>Replacement provision</h3><p>The revised directive focuses on early childhood care and education for children below six.</p></section></div><a href="${amendment}" target="_blank" rel="noopener">Read amendment and statement of reasons ↗</a></div>`}
 function render(){
- const previous=new Map([...document.querySelectorAll('[data-node]')].map(n=>[n.dataset.node,n.getAttribute('transform')]));
  const r=records[selected];$('panel').innerHTML=view==='map'?map():view==='reader'?folio(r):finderView();
  document.body.classList.toggle("comparing",view==="compare");
  if(view==="compare")mountFinder();
  $('name').textContent=r.name;$('summary').textContent=r.note;
  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.onclick=()=>show(b.dataset.view)});
  $('related').replaceChildren(...links.filter(([a,b])=>a===selected||b===selected).map(([a,b,label])=>action(records[a].name+' '+label+' '+records[b].name,()=>{if(a===caseIndex){evidence();return}if(mapMode==='path')mapMode='focus';selected=a===selected?b:a;show('map')})));
- document.querySelectorAll('[data-node]').forEach(n=>{const activate=()=>pick(Number(n.dataset.node));n.onclick=activate;n.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate();document.querySelector('.star.selected').focus()}}});
- animateMap(previous);
- if($('altMap'))LexMap.mount($('altMap'),{nodes:mapNodes,links,selected,onPick:pick});
- LexMap.bind(render);
+ if($('map3d'))LexMap3D.mount($('map3d'),{nodes:mapNodes,links,selected,mode:mapMode,traced:tracedPairs(),onPick:pick});
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{changeMode(b.dataset.mode);document.querySelector('[data-mode][aria-pressed="true"]').focus()});
  if($('forward')){
   $('forward').onclick=()=>moveStep(1);$('back').onclick=()=>moveStep(-1);$('pathEvidence').onclick=evidence;
  }
  if($('caseEdge')){
   $('caseEdge').onclick=evidence;
-  $('caseEdge').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();evidence()}};
  }
  if($('select'))$('select').onchange=e=>pick(Number(e.target.value));
 }
