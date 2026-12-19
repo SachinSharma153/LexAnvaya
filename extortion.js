@@ -148,7 +148,9 @@ function points(){
   });
 }
 
+const mapNodes = records.map(r=>({name:r.name, glyph:r.icon}));
 function mapView(){
+  if(LexMap.style!=='atlas') return `<div class="panelhead">Section 308 web <span>${records.length} records</span></div><div class="mapModes">${LexMap.bar()}</div><div class="sky alt" id="altMap"></div><div class="legend">${LexMap.hint()}</div>`;
   const p = points(), target = idx(ladder[fear][delivered]);
   const near = new Set([selected]); links.forEach(([a,b])=>{if(a===selected)near.add(b);if(b===selected)near.add(a)});
   const lines = links.map(([a,b])=>{
@@ -172,7 +174,7 @@ function mapView(){
        <p><strong>2. Was property handed over because of the fear?</strong></p>${choose('delivered','yes','Yes, delivered',delivered)}${choose('delivered','no','No, nothing delivered',delivered)}
        <p class="verdict" aria-live="polite">→ <strong>${esc(records[target].name)}</strong> · ${esc(records[target].title.split('·')[1].trim())}. <button id="openTarget" type="button">Open record</button></p></div>`
     : mapMode==='focus' ? 'Select a neighbor to center its connections.' : '<span class="key"><i class="k attempt"></i>Attempt stage · no delivery needed</span><span class="key"><i class="k completed"></i>Completed · delivery needed</span><span class="key"><i class="k case"></i>Judgment</span>';
-  return `<div class="panelhead">Section 308 web <span>${records.length} records</span></div><div class="mapModes" aria-label="Map layout">${modes}</div>
+  return `<div class="panelhead">Section 308 web <span>${records.length} records</span></div><div class="mapModes"><div role="group" aria-label="Map layout">${modes}</div>${LexMap.bar()}</div>
     <div class="sky"><svg viewBox="${vb}" aria-label="Map of section 308 and connected records">${lines}${pill}${nodes}</svg></div><div class="legend">${legend}</div>`;
 }
 
@@ -245,6 +247,8 @@ function render(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mapMode=b.dataset.mode;if(mapMode==='path')selected=idx(ladder[fear][delivered]);render();document.querySelector('[data-mode][aria-pressed="true"]').focus()});
   document.querySelectorAll('[data-fear]').forEach(b=>b.onclick=()=>{fear=b.dataset.fear;selected=idx(ladder[fear][delivered]);render();document.querySelector(`[data-fear="${fear}"]`).focus()});
   document.querySelectorAll('[data-delivered]').forEach(b=>b.onclick=()=>{delivered=b.dataset.delivered;selected=idx(ladder[fear][delivered]);render();document.querySelector(`[data-delivered="${delivered}"]`).focus()});
+  if($('altMap')) LexMap.mount($('altMap'),{nodes:mapNodes,links,selected,onPick:pick});
+  LexMap.bind(render);
   if($('openTarget')) $('openTarget').onclick=()=>show('reader');
   if($('balajiEdge')){const ev=()=>evidence(idx('balaji'));$('balajiEdge').onclick=ev;$('balajiEdge').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();ev()}}}
   if($('select')) $('select').onchange=e=>{selected=Number(e.target.value);render()};

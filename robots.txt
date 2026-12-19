@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /labs/
+Sitemap: https://sachinsharma153.github.io/LexAnvaya/sitemap.xml
