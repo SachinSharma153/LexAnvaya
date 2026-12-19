@@ -43,3 +43,4 @@
 .layout{align-items:start}
 .mapModes [data-mode=path]{text-transform:none}
 @media(max-width:600px){nav.four{grid-template-columns:repeat(4,1fr)}nav.four button{padding:8px 4px}}
+.illus{margin:8px 0 18px}.illus summary{cursor:pointer;color:var(--link);padding:8px 0}.illus p{font-size:15px;margin:6px 0}

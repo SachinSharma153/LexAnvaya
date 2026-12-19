@@ -1,5 +1,6 @@
-const ipcPdf = 'https://www.indiacode.nic.in/repealedfileopen?rfilename=A1860-45.pdf#page=';
-const bnsPdf = 'https://www.indiacode.nic.in/bitstream/123456789/20062/1/a2023-45.pdf#page=';
+// India Code moved to indiacode.gov.in in 2026 and no longer serves the central IPC, so the IPC link uses Indian Kanoon's copy.
+const ipcPdf = 'https://indiankanoon.org/doc/626019/';
+const bnsPdf = 'https://indiacode.gov.in/act/4bb3e636-ed67-4731-8fb1-7ebfd83e1584/sections?f.identifier_collection=SECTION,equals&f.act_id=AC_CEN_5_23_00048_2023-45_1719292564123,equals&spc.sf=dc.identifier.order_number&spc.sd=ASC&spc.page=11';
 const premchand = 'https://api.sci.gov.in/supremecourt/2019/42395/42395_2019_14_1501_42540_Judgement_03-Mar-2023.pdf#page=20';
 const exceptions = [
   {title:'Grave and sudden provocation', phrase:'grave and sudden provocation', note:'Both provisions require loss of self-control. Read the provisos about deliberately seeking provocation, lawful official action and lawful private defence.'},
@@ -19,7 +20,7 @@ function finderView() {
 function provisionCard(code,section,num,page,url,phrase) {
   return `<section><small>${code==='IPC'?'INDIAN PENAL CODE · 1860':'BHARATIYA NYAYA SANHITA · 2023'}</small>
     <h3>§ ${section} · Exception ${num}</h3><p>“<mark>${phrase}</mark>”</p>
-    <a href="${url}${page}" target="_blank" rel="noopener">Read full ${code} provision ↗</a></section>`;
+    <a href="${url}" target="_blank" rel="noopener">${code==='IPC'?'Read IPC §300 (Indian Kanoon copy) ↗':'Read BNS §101 on India Code ↗'}</a></section>`;
 }
 function drawMatches() {
   const tokens=$('sectionQuery').value.toLowerCase().match(/[a-z]+|\d+/g)||[];

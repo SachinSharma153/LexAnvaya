@@ -1,10 +1,12 @@
 // LexAnvaya · BNS section 308 (extortion) collection.
 // Records keep statute wording, editorial notes and case material apart, and each carries a source status.
-const BNS_PDF = 'https://www.indiacode.nic.in/bitstream/123456789/20062/1/a2023-45.pdf';
+const BNS_PDF = 'https://indiacode.gov.in/act/4bb3e636-ed67-4731-8fb1-7ebfd83e1584/sections?f.identifier_collection=SECTION,equals&f.act_id=AC_CEN_5_23_00048_2023-45_1719292564123,equals&spc.sf=dc.identifier.order_number&spc.sd=ASC&spc.page=31';
+const BNSS_SCHEDULE = 'https://indiacode.gov.in/items/5d35788b-82d9-4928-bf72-96687884e80f';
+const DHANANJAY_TEXT = 'https://indiankanoon.org/doc/1955410/';
 const BALAJI_PDF = 'https://api.sci.gov.in/supremecourt/2024/57155/57155_2024_3_1502_62154_Judgement_05-Jun-2025.pdf';
 const STATUS = {
   official: 'Official text · quoted from the source',
-  derived: 'Editorial summary of the statute · check the bare text',
+  derived: 'Editorial summary · check the bare text',
   secondary: 'Study-guide summary · verify against the official report',
   review: 'Case link · classification pending legal review'
 };
@@ -14,25 +16,37 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const records = [
   {id:'308-1', name:'308(1) Extortion', title:'Section 308(1) · Definition of extortion', icon:'§', status:'official', ipc:383,
    note:'Extortion needs intentional fear of injury, a dishonest inducement, and delivery of property by the person put in fear.',
-   bns:'Whoever intentionally puts any person in fear of any injury to that person, or to any other, and thereby dishonestly induces the person so put in fear to deliver to any person any property, or valuable security or anything signed or sealed which may be converted into a valuable security, commits “extortion”.',
+   bns:'Whoever intentionally puts any person in fear of any injury to that person, or to any other, and thereby dishonestly induces the person so put in fear to deliver to any person any property, or valuable security or anything signed or sealed which may be converted into a valuable security, commits extortion.',
+   illustrations:[
+    '(a) A threatens to publish a defamatory libel concerning Z unless Z gives him money. He thus induces Z to give him money. A has committed extortion.',
+    '(b) A threatens Z that he will keep Z’s child in wrongful confinement, unless Z will sign and deliver to A a promissory note binding Z to pay certain monies to A. Z signs and delivers the note. A has committed extortion.',
+    '(c) A threatens to send club-men to plough up Z’s field unless Z will sign and deliver to B a bond binding Z under a penalty to deliver certain produce to B, and thereby induces Z to sign and deliver the bond. A has committed extortion.',
+    '(d) A, by putting Z in fear of grievous hurt, dishonestly induces Z to sign or affix his seal to a blank paper and deliver it to A. Z signs and delivers the paper to A. Here, as the paper so signed may be converted into a valuable security. A has committed extortion.',
+    '(e) A threatens Z by sending a message through an electronic device that "Your child is in my possession, and will be put to death unless you send me one lakh rupees." A thus induces Z to give him money. A has committed extortion.'],
    source:BNS_PDF},
-  {id:'308-2', name:'308(2)', title:'Section 308(2) · Punishment for extortion', icon:'§', status:'derived', ipc:384, stage:'completed', fear:'injury',
-   note:'Punishes completed extortion. The study guide gives a maximum of seven years, or fine, or both. IPC 384 allowed three years.',
+  {id:'308-2', name:'308(2)', title:'Section 308(2) · Punishment for extortion', icon:'§', status:'official', ipc:384, stage:'completed', fear:'injury',
+   note:'Punishes completed extortion: up to seven years, or fine, or both. IPC 384 allowed up to three years.',
+   bns:'(2) Whoever commits extortion shall be punished with imprisonment of either description for a term which may extend to seven years, or with fine, or with both.',
    source:BNS_PDF},
-  {id:'308-3', name:'308(3)', title:'Section 308(3) · Fear of injury in order to extort', icon:'§', status:'derived', ipc:385, stage:'attempt', fear:'injury',
+  {id:'308-3', name:'308(3)', title:'Section 308(3) · Fear of injury in order to extort', icon:'§', status:'official', ipc:385, stage:'attempt', fear:'injury',
    note:'Punishes putting, or attempting to put, a person in fear of any injury in order to commit extortion. No delivery is needed.',
+   bns:'(3) Whoever, in order to the committing of extortion, puts any person in fear, or attempts to put any person in fear, of any injury, shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.',
    source:BNS_PDF},
-  {id:'308-4', name:'308(4)', title:'Section 308(4) · Fear of death or grievous hurt in order to extort', icon:'§', status:'derived', ipc:387, stage:'attempt', fear:'death',
+  {id:'308-4', name:'308(4)', title:'Section 308(4) · Fear of death or grievous hurt in order to extort', icon:'§', status:'official', ipc:387, stage:'attempt', fear:'death',
    note:'Punishes putting, or attempting to put, a person in fear of death or grievous hurt in order to commit extortion. Balaji Traders held that delivery is not an ingredient of the IPC equivalent.',
+   bns:'(4) Whoever, in order to the committing of extortion, puts or attempts to put any person in fear of death or of grievous hurt to that person or to any other, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.',
    source:BNS_PDF},
-  {id:'308-5', name:'308(5)', title:'Section 308(5) · Extortion by fear of death or grievous hurt', icon:'§', status:'derived', ipc:386, stage:'completed', fear:'death',
+  {id:'308-5', name:'308(5)', title:'Section 308(5) · Extortion by fear of death or grievous hurt', icon:'§', status:'official', ipc:386, stage:'completed', fear:'death',
    note:'Punishes extortion actually committed by putting a person in fear of death or grievous hurt. Delivery is needed.',
+   bns:'(5) Whoever commits extortion by putting any person in fear of death or of grievous hurt to that person or to any other, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.',
    source:BNS_PDF},
-  {id:'308-6', name:'308(6)', title:'Section 308(6) · Fear of accusation in order to extort', icon:'§', status:'derived', ipc:389, stage:'attempt', fear:'accusation',
+  {id:'308-6', name:'308(6)', title:'Section 308(6) · Fear of accusation in order to extort', icon:'§', status:'official', ipc:389, stage:'attempt', fear:'accusation',
    note:'Punishes putting, or attempting to put, a person in fear of an accusation of a grave offence in order to commit extortion.',
+   bns:'(6) Whoever, in order to the committing of extortion, puts or attempts to put any person in fear of an accusation, against that person or any other, of having committed, or attempted to commit, an offence punishable with death or with imprisonment for life, or with imprisonment for a term which may extend to ten years, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.',
    source:BNS_PDF},
-  {id:'308-7', name:'308(7)', title:'Section 308(7) · Extortion by threat of accusation', icon:'§', status:'derived', ipc:388, stage:'completed', fear:'accusation',
+  {id:'308-7', name:'308(7)', title:'Section 308(7) · Extortion by threat of accusation', icon:'§', status:'official', ipc:388, stage:'completed', fear:'accusation',
    note:'Punishes extortion actually committed by putting a person in fear of an accusation of a grave offence. Delivery is needed.',
+   bns:'(7) Whoever commits extortion by putting any person in fear of an accusation against that person or any other, of having committed or attempted to commit any offence punishable with death, or with imprisonment for life, or with imprisonment for a term which may extend to ten years, or of having attempted to induce any other person to commit such offence, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.',
    source:BNS_PDF},
   {id:'303', name:'Theft 303', title:'Section 303 · Theft', icon:'↔', status:'secondary',
    note:'In theft the offender takes property without consent. In extortion the victim hands it over because of fear.',
@@ -57,18 +71,19 @@ const records = [
    limit:'This wording is taken from the passage reproduced in Balaji Traders. The original 1986 report has not yet been checked in LexAnvaya.',
    source:BALAJI_PDF},
   {id:'dhananjay', name:'Dhananjay', title:'Dhananjay @ Dhananjay Kumar Singh v. State of Bihar', icon:'⚖', status:'review', kind:'case',
-   citation:'Supreme Court of India · (2007) 14 SCC 768 · as described in Balaji Traders (2025)',
-   note:'Used for the rule that completed extortion needs delivery by the person put in fear.',
-   quote:'it dealt with allegations of 384 IPC not 387 IPC, and discussed the elements of extortion.',
-   limit:'LexAnvaya currently relies on Balaji Traders’ description of this case and the study guide’s summary. The facts and holding should be checked against the 2007 report before quoting.',
-   source:BALAJI_PDF}
+   citation:'Supreme Court of India · (2007) 14 SCC 768 · 2 February 2007 · decided under IPC 384',
+   note:'The Court found no extortion where money was taken from the informant’s pocket and nothing was delivered. It contrasted theft, where property is taken without consent.',
+   quote:'The First Informant, admittedly, has also not delivered any property or valuable security to the appellant.',
+   quote2:'Whereas offence of extortion is carried out by over-powering the will of the owner; in commission of an offence of theft the offender’s intention is always to take without that person’s consent.',
+   limit:'The wording is read from Indian Kanoon’s reproduction of the judgment, not yet from a Supreme Court copy. Balaji Traders (2025) distinguished it because it concerned IPC 384, not IPC 387.',
+   source:DHANANJAY_TEXT}
 ];
 const idx = id => records.findIndex(r => r.id === id);
 const links = [
   ['308-2','308-1','punishes'],['308-3','308-1','attempt stage of'],['308-4','308-1','attempt stage of'],
   ['308-5','308-1','graver form of'],['308-6','308-1','attempt stage of'],['308-7','308-1','graver form of'],
   ['308-1','303','differs by delivery from'],['308-1','351','shares a threat with'],['3-5','308-1','extends liability for'],
-  ['balaji','308-4','interprets IPC equivalent of'],['nayak','308-1','states ingredients of'],['dhananjay','308-2','discussed as IPC 384 case for']
+  ['balaji','308-4','interprets IPC equivalent of'],['nayak','308-1','states ingredients of'],['dhananjay','308-2','applies delivery test to IPC equivalent of']
 ].map(([a,b,label]) => [idx(a), idx(b), label]);
 const evidenceLinks = new Set([idx('balaji'), idx('nayak'), idx('dhananjay')]);
 
@@ -93,7 +108,7 @@ const words = [
   [' '],['to any person','The receiver need not be the person who made the threat. Delivery to an associate counts.'],
   [' '],['any property, or valuable security','Unlike theft, the text is not limited to movable property. A valuable security is a document that creates, transfers or releases a legal right.'],
   [' or '],['anything signed or sealed which may be converted into a valuable security','A signed or sealed blank paper qualifies, because it can later be filled in.'],
-  [', commits “extortion”.']
+  [', commits extortion.']
 ];
 let chosenWord = 6;
 
@@ -162,39 +177,40 @@ function readerView(){
   const r = records[selected];
   const statute = r.id==='308-1'
     ? `<h3>Bare text · BNS 308(1)</h3><p class="wordline">${words.map(([w,n],i)=>n?`<button class="word ${i===chosenWord?'on':''}" data-word="${i}" aria-pressed="${i===chosenWord}">${esc(w)}</button>`:esc(w)).join('')}</p>
-       <div class="wordNote" aria-live="polite"><small>WORD BY WORD · EDITORIAL NOTE</small><h3>“${esc(words[chosenWord][0])}”</h3><p>${esc(words[chosenWord][1])}</p></div>`
+       <div class="wordNote" aria-live="polite"><small>WORD BY WORD · EDITORIAL NOTE</small><h3>“${esc(words[chosenWord][0])}”</h3><p>${esc(words[chosenWord][1])}</p></div>
+       <details class="illus"><summary>Statutory illustrations (a) to (e)</summary>${r.illustrations.map(x=>`<p>${esc(x)}</p>`).join('')}</details>`
     : r.bns ? `<h3>Bare text</h3><blockquote>${esc(r.bns)}</blockquote>` : '';
   const caseBlock = r.kind==='case' ? `<p>${esc(r.citation)}</p><h3>Passage</h3><blockquote>“${esc(r.quote)}”</blockquote>${r.quote2?`<blockquote>“${esc(r.quote2)}”</blockquote>`:''}<h3>Limits of the passage</h3><p>${esc(r.limit)}</p>` : '';
   const old = r.ipc ? `<p class="concord">Earlier law: <strong>IPC ${r.ipc}</strong>. ${r.ipc===387?'This is the provision Balaji Traders interpreted.':''}</p>` : '';
   return `<div class="paper"><label>Folio &nbsp;<select id="select">${records.map((v,i)=>`<option value="${i}" ${i===selected?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
     <span class="badge ${r.status}">${STATUS[r.status]}</span><h2>${esc(r.title)}</h2>${statute}${caseBlock}${old}
-    <h3>Editorial note</h3><p>${esc(r.note)}</p><a href="${r.source}" target="_blank" rel="noopener">${r.kind==='case'?'Open official judgment ↗':'Open the BNS on India Code and find section 308 ↗'}</a></div>`;
+    <h3>Editorial note</h3><p>${esc(r.note)}</p><a href="${r.source}" target="_blank" rel="noopener">${r.kind==='case'?(r.source===DHANANJAY_TEXT?'Read the judgment text (Indian Kanoon) ↗':'Open official judgment ↗'):'Open section 308 on India Code ↗'}</a></div>`;
 }
 
-// IPC wording and maxima are taken from the sections reproduced in Balaji Traders.
-// BNS maxima and classifications follow the study guide and must be checked against the bare text and BNSS First Schedule.
+// IPC maxima: sections 383–389 as reproduced in Balaji Traders. BNS maxima: India Code text of section 308.
+// Classification and trial court: BNSS First Schedule on India Code (schedule PDF page 23), checked 19 December 2026.
 const table = [
-  ['308(1)',383,'Definition','—','—','—','—'],
-  ['308(2)',384,'Completed · any injury','3 years, or fine, or both','7 years, or fine, or both','Cognizable','Non-bailable'],
-  ['308(3)',385,'Attempt · any injury','2 years, or fine, or both','2 years, or fine, or both','Cognizable','Bailable'],
-  ['308(4)',387,'Attempt · death or grievous hurt','7 years and fine','7 years and fine','Cognizable','Non-bailable'],
-  ['308(5)',386,'Completed · death or grievous hurt','10 years and fine','10 years and fine','Cognizable','Non-bailable'],
-  ['308(6)',389,'Attempt · accusation','10 years and fine','10 years and fine','Cognizable','Bailable'],
-  ['308(7)',388,'Completed · accusation','10 years and fine','10 years and fine','Cognizable','Bailable']
+  ['308(1)',383,'Definition','—','—','—','—','—'],
+  ['308(2)',384,'Completed · any injury','3 years, or fine, or both','7 years, or fine, or both','Cognizable','Non-bailable','Magistrate of the first class'],
+  ['308(3)',385,'Attempt · any injury','2 years, or fine, or both','2 years, or fine, or both','Cognizable','Bailable','Any Magistrate'],
+  ['308(4)',387,'Attempt · death or grievous hurt','7 years and fine','7 years and fine','Cognizable','Non-bailable','Magistrate of the first class'],
+  ['308(5)',386,'Completed · death or grievous hurt','10 years and fine','10 years and fine','Cognizable','Non-bailable','Magistrate of the first class'],
+  ['308(6)',389,'Attempt · accusation','10 years and fine','10 years and fine','Cognizable','Bailable','Magistrate of the first class'],
+  ['308(7)',388,'Completed · accusation','10 years and fine','10 years and fine','Cognizable','Bailable','Magistrate of the first class']
 ];
 let concordQuery = '';
 function concordanceView(){
   return `<section class="paper finder"><small>CRIMINAL LAW · CONCORDANCE</small><h2>IPC ↔ BNS · extortion</h2>
     <p>Search an old or new section number. Watch the swap: IPC 386 became 308(5), and IPC 387 became 308(4).</p>
     <label for="concordQuery">Find a provision</label><input type="search" id="concordQuery" placeholder="Try IPC 387, BNS 308(5) or accusation" value="${esc(concordQuery)}">
-    <div class="tableWrap"><table><thead><tr><th>BNS</th><th>IPC</th><th>Stage and fear</th><th>IPC maximum</th><th>BNS maximum*</th><th>Cognizable*</th><th>Bail*</th></tr></thead><tbody id="concordRows"></tbody></table></div>
-    <p class="fine">IPC maxima: sections 383–389 as reproduced in <a href="${BALAJI_PDF}" target="_blank" rel="noopener">Balaji Traders</a>. *BNS maxima and classification follow the uploaded study guide. Check them against the bare text and the BNSS First Schedule before relying on them; State notifications can change classification.</p></section>`;
+    <div class="tableWrap"><table><thead><tr><th>BNS</th><th>IPC</th><th>Stage and fear</th><th>IPC maximum</th><th>BNS maximum</th><th>Cognizable</th><th>Bail</th><th>Triable by</th></tr></thead><tbody id="concordRows"></tbody></table></div>
+    <p class="fine">IPC maxima: sections 383–389 as reproduced in <a href="${BALAJI_PDF}" target="_blank" rel="noopener">Balaji Traders</a>. BNS maxima: <a href="${BNS_PDF}" target="_blank" rel="noopener">section 308 on India Code</a>. Classification and court: <a href="${BNSS_SCHEDULE}" target="_blank" rel="noopener">BNSS First Schedule</a>, checked 19 December 2026. State notifications can change classification, and the Schedule notes that its entries indicate, not define, the offence.</p></section>`;
 }
 function drawRows(){
   const tokens = concordQuery.toLowerCase().match(/[a-z]+|\d+/g) || [];
   const rows = table.filter(row => { const hay = ('bns ipc section '+row.join(' ')).toLowerCase().split(/[^a-z0-9]+/); return tokens.every(t=>hay.includes(t)); });
-  $('concordRows').innerHTML = rows.length ? rows.map(([b,i,stage,oldMax,newMax,cog,bail])=>`<tr><td><button class="rowLink" data-open="308-${b.match(/\((\d)\)/)[1]}">${b}</button></td><td>${i}</td><td>${stage}</td><td>${oldMax}</td><td>${newMax}</td><td>${cog}</td><td>${bail}</td></tr>`).join('')
-    : '<tr><td colspan="7">No match in this collection. Try 383 to 389, or 308.</td></tr>';
+  $('concordRows').innerHTML = rows.length ? rows.map(([b,i,stage,oldMax,newMax,cog,bail,court])=>`<tr><td><button class="rowLink" data-open="308-${b.match(/\((\d)\)/)[1]}">${b}</button></td><td>${i}</td><td>${stage}</td><td>${oldMax}</td><td>${newMax}</td><td>${cog}</td><td>${bail}</td><td>${court}</td></tr>`).join('')
+    : '<tr><td colspan="8">No match in this collection. Try 383 to 389, or 308.</td></tr>';
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{selected=idx(b.dataset.open);show('reader')});
 }
 
