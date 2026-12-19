@@ -31,7 +31,10 @@ const questions=[
  ['What did the 86th Amendment change about Articles 21A and 45?',1,'These two sections identify the textual changes. They do not resolve questions of implementation.']
 ];
 const $=id=>document.getElementById(id);
-let selected=0,view=location.hash==='#compare'?'compare':'map';
+let selected=0,view='map';
+// Deep links: #map, #reader, #compare, or #reader:2 to open a record by position.
+function readHash(){const [v,r]=location.hash.slice(1).split(':');if(['map','reader','compare'].includes(v))view=v;const n=Number(r);if(r&&records[n])selected=n}
+readHash();
 function pick(index){if(mapMode==='path')mapMode='focus';selected=index;render()}
 function show(next){view=next;history.replaceState(null,'','#'+next);render()}
 function action(label,fn){const button=document.createElement('button');button.textContent=label;button.onclick=fn;return button}
@@ -131,6 +134,7 @@ function answer(q){
  if(!match){out.textContent='Insufficient support. This prototype can answer only the indexed source questions.';return}
  const [,index,limit]=match,r=records[index];out.innerHTML=`<h3>Supported answer</h3><p>${r.note} <a href="${r.source}" target="_blank" rel="noopener">[E1]</a></p><h3>Scope of the evidence</h3><p>${limit}</p>`;
 }
+addEventListener('hashchange',()=>{readHash();render();$('panel').scrollIntoView({block:'nearest'})});
 $('read').onclick=()=>show('reader');$('ask').onclick=()=>$('drawer').showModal();
 document.querySelector('.close').onclick=()=>$('drawer').close();
 document.querySelector('form').onsubmit=e=>{e.preventDefault();answer($('question').value)};

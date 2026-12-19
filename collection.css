@@ -1,46 +1,41 @@
 /* Styles shared by statute collections such as BNS 308. Builds on atlas.css variables. */
-.collectionLink{color:var(--link);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:8px 14px}
-.collectionLink:hover{border-color:var(--gold)}
 .star.attempt circle{stroke-dasharray:5 4}
 .star.case circle{fill:var(--control)}
-.star.known circle{stroke:#5fa57e;stroke-width:3}
+.star.known circle{stroke:var(--official);stroke-width:3}
 .star.dim{opacity:.28}
 .edge.caseLine{stroke-dasharray:3 5}
-.evPill{cursor:pointer;fill:var(--active-ink)}.evPill rect{fill:var(--active);stroke:var(--gold)}.evPill text{font:14px Georgia}.evPill:focus rect{stroke-width:3}
+.evPill{cursor:pointer;fill:var(--active-ink)}.evPill rect{fill:var(--active);stroke:var(--gold)}.evPill text{font:14px var(--sans)}.evPill:focus rect{stroke-width:3}
 .legend .key{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
 .k{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--rim)}.k.attempt{border-style:dashed}.k.case{background:var(--control)}
-.chooser p{margin:10px 0 6px;font:14px/1.5 "DM Sans",Segoe UI,sans-serif}
+.chooser p{margin:10px 0 6px;font:14px/1.5 var(--sans)}
 .chooser button{margin:0 6px 6px 0}.chooser [aria-pressed=true]{background:var(--active);color:var(--active-ink);border-color:var(--gold)}
 .verdict{font-size:15px}.verdict button{margin-left:6px}
-.badge{display:inline-block;font:12px/1.4 Consolas,monospace;padding:3px 8px;border-radius:999px;border:1px solid var(--line);margin:4px 0}
-.badge.official{border-color:#5fa57e;color:#5fa57e}.badge.derived{border-color:var(--gold);color:var(--gold)}
-.badge.secondary{border-color:#c98a5a;color:#c98a5a}.badge.review{border-color:#8b9fd1;color:#8b9fd1}
-.wordline{font:22px/2 Georgia}
+.badge{display:inline-block;font:12px/1.4 var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--line);margin:4px 0}
+.badge.official{border-color:var(--official);color:var(--official)}.badge.derived{border-color:var(--derived);color:var(--derived)}
+.badge.secondary{border-color:var(--secondary);color:var(--secondary)}.badge.review{border-color:var(--review);color:var(--review)}
+.wordline{font:22px/2 var(--serif)}
 .word{font:inherit;padding:0 3px;margin:0;border:0;border-bottom:2px dotted var(--gold);border-radius:3px;background:transparent;color:inherit;line-height:1.5}
 .word.on{background:var(--active);color:var(--active-ink)}
 .wordNote{margin:12px 0 20px;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;background:var(--surface)}
 .wordNote h3{margin:4px 0}
-.concord{font-family:Consolas,monospace;font-size:14px}
+.concord{font-family:var(--mono);font-size:14px}
 .tableWrap{overflow-x:auto;margin:18px 0}
 .finder table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
 .finder th,.finder td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-.finder th{font:12px Consolas,monospace;color:var(--gold)}
+.finder th{font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);background:var(--raised)}
 .rowLink{padding:4px 10px}
 .fine{font-size:13px;opacity:.85}
 .tick{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--soft)}.tick input{width:auto;margin:0}
-.progressNote{font:12px Consolas,monospace}
+.progressNote{font:12px var(--mono)}
 .drill{padding-left:20px}.drill li{margin:0 0 18px}.drill li p{margin:4px 0 8px}
-.answerCard{padding:12px 14px;border:1px solid var(--line);border-left:3px solid #5fa57e;border-radius:8px;background:var(--surface)}
+.answerCard{padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--official);border-radius:8px;background:var(--surface)}
 .badgeLine{margin:12px 0}
 @media(max-width:600px){
-  header .collectionLink{font-size:13px;padding:6px 8px}
   .wordline{font-size:19px;line-height:1.9}
   .word{min-height:0}
   .chooser button{width:100%;margin:0 0 6px}
   .legend .key{display:flex;margin:4px 0}
   .finder table{min-width:600px}
 }
-.layout{align-items:start}
-.mapModes [data-mode=path]{text-transform:none}
-@media(max-width:600px){nav.four{grid-template-columns:repeat(4,1fr)}nav.four button{padding:8px 4px}}
+
 .illus{margin:8px 0 18px}.illus summary{cursor:pointer;color:var(--link);padding:8px 0}.illus p{font-size:15px;margin:6px 0}
