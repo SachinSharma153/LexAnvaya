@@ -7,7 +7,7 @@
 // The chosen style is remembered. Library styles keep one instance alive between renders.
 (() => {
   const STYLES = [['atlas','Atlas'],['orbit','Orbit 3D'],['globe','3D world'],['force','Force']];
-  const LIBS = {globe:'vendor/3d-force-graph.min.js', force:'vendor/force-graph.min.js'};
+  const LIBS = {globe:'vendor/3d-force-graph.min.js?v=1.81.0', force:'vendor/force-graph.min.js?v=1.52.1'};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
