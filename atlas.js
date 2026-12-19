@@ -68,7 +68,9 @@ function moveStep(delta){
  const next=document.querySelector(delta>0?'#forward:not(:disabled)':'#back:not(:disabled)');
  (next||$('pathEvidence')).focus();
 }
+const mapNodes=records.map(r=>({name:r.name,glyph:r.icon}));
 function map(){
+ if(LexMap.style!=='atlas')return `<div class="panelhead">Education &amp; the Constitution <span>${records.length} records</span></div><div class="mapModes">${LexMap.bar()}</div><div class="sky alt" id="altMap"></div><div class="legend">${LexMap.hint()}</div>`;
  const points=layout();
  const visible=new Set([selected]);
  links.forEach(([a,b])=>{if(a===selected)visible.add(b);if(b===selected)visible.add(a)});
@@ -82,9 +84,9 @@ function map(){
   if(mapMode==='focus'&&!visible.has(i))return '';
   return `<g tabindex="0" role="button" aria-label="${r.name}" data-node="${i}" class="star ${i===selected?'selected':''}" transform="translate(${points[i].x} ${points[i].y})"><circle r="29"/><text class="glyph" y="8">${r.icon}</text><text class="nodeLabel" x="${phone.matches?Math.max(100,Math.min(260,points[i].x))-points[i].x:0}" y="53">${r.name}</text></g>`;
  }).join('');
- const modes=['world','focus','path'].map(m=>`<button data-mode="${m}" aria-pressed="${m===mapMode}">${m}</button>`).join('');
+ const modes=['world','focus','path'].map(m=>`<button data-mode="${m}" aria-pressed="${m===mapMode}">${m==='path'?'Path':m}</button>`).join('');
  const edge=mapMode==='world'?'<g id="caseEdge" role="button" tabindex="0" aria-label="Inspect commencement evidence"><rect x="314" y="117" width="102" height="28" rx="12"/><text x="365" y="136" text-anchor="middle">Evidence ↗</text></g>':'';
- return `<div class="panelhead">Education &amp; the Constitution <span>${records.length} records</span></div><div class="mapModes" aria-label="Map layout">${modes}</div><div class="sky"><svg viewBox="0 0 ${phone.matches?'360 390':'720 380'}" aria-label="Interactive constitutional map"><ellipse class="orbit" cx="${phone.matches?180:360}" cy="190" rx="${phone.matches?141:260}" ry="145"/>${lines}${phone.matches?edge.replace('id="caseEdge"','id="caseEdge" transform="translate(-185 6)"'):edge}${nodes}</svg></div><div class="legend">${mapMode==='path'?`<p aria-live="polite">Step ${traceStep+1} of ${route.length} · ${steps[traceStep]}</p><button id="back" ${traceStep===0?'disabled':''}>Previous</button> <button id="forward" ${traceStep===route.length-1?'disabled':''}>Next</button> <button id="pathEvidence">Judgment evidence ↗</button>`:mapMode==='focus'?'Select a neighbor to center its connections.':'Select a record or switch to Path to follow the education trail.'}</div>`;
+ return `<div class="panelhead">Education &amp; the Constitution <span>${records.length} records</span></div><div class="mapModes"><div role="group" aria-label="Map layout">${modes}</div>${LexMap.bar()}</div><div class="sky"><svg viewBox="0 0 ${phone.matches?'360 390':'720 380'}" aria-label="Interactive constitutional map"><ellipse class="orbit" cx="${phone.matches?180:360}" cy="190" rx="${phone.matches?141:260}" ry="145"/>${lines}${phone.matches?edge.replace('id="caseEdge"','id="caseEdge" transform="translate(-185 6)"'):edge}${nodes}</svg></div><div class="legend">${mapMode==='path'?`<p aria-live="polite">Step ${traceStep+1} of ${route.length} · ${steps[traceStep]}</p><button id="back" ${traceStep===0?'disabled':''}>Previous</button> <button id="forward" ${traceStep===route.length-1?'disabled':''}>Next</button> <button id="pathEvidence">Judgment evidence ↗</button>`:mapMode==='focus'?'Select a neighbor to center its connections.':'Select a record or switch to Path to follow the education trail.'}</div>`;
 }
 function animateMap(previous){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -113,6 +115,8 @@ function render(){
  $('related').replaceChildren(...links.filter(([a,b])=>a===selected||b===selected).map(([a,b,label])=>action(records[a].name+' '+label+' '+records[b].name,()=>{if(a===caseIndex){evidence();return}if(mapMode==='path')mapMode='focus';selected=a===selected?b:a;show('map')})));
  document.querySelectorAll('[data-node]').forEach(n=>{const activate=()=>pick(Number(n.dataset.node));n.onclick=activate;n.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate();document.querySelector('.star.selected').focus()}}});
  animateMap(previous);
+ if($('altMap'))LexMap.mount($('altMap'),{nodes:mapNodes,links,selected,onPick:pick});
+ LexMap.bind(render);
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{changeMode(b.dataset.mode);document.querySelector('[data-mode][aria-pressed="true"]').focus()});
  if($('forward')){
   $('forward').onclick=()=>moveStep(1);$('back').onclick=()=>moveStep(-1);$('pathEvidence').onclick=evidence;

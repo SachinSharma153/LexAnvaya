@@ -280,3 +280,36 @@ footer.site a{color:var(--soft)}
 .tiers h3{margin:12px 0 6px}
 .tiers p{color:var(--soft);font-size:15px;margin:0}
 @media (max-width:760px){.tiers{grid-template-columns:1fr}.hero{text-align:left}.hero h1,.lede,.bigsearch{margin-left:0}}
+
+/* Map styles */
+.mapModes{flex-wrap:wrap;align-items:center;justify-content:space-between}
+.mapModes>[role=group]{display:flex;gap:4px}
+.styleSwitch{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.styleSwitch button{padding:4px 12px;font-size:13px;border-radius:999px;border:0;background:transparent;color:var(--soft);text-transform:none}
+.styleSwitch [aria-pressed=true]{background:var(--navy);color:var(--navy-ink)}
+.sky.alt{height:min(520px,70vh);position:relative;background:radial-gradient(ellipse at 50% 45%,var(--raised),var(--surface) 72%)}
+.mapHost{position:absolute;inset:0;overflow:hidden}
+.mapHost svg.orb{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.glStage{position:absolute;inset:0}
+.glStage canvas{display:block}
+.glLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.glLabels span{position:absolute;left:0;top:0;white-space:nowrap;font:14px var(--serif);color:var(--ink);text-shadow:0 0 3px var(--surface),0 0 6px var(--surface)}
+.glLabels span.sel{color:var(--gold);font-weight:600}
+.mapHint{position:absolute;left:14px;bottom:10px;font:12px var(--mono);color:var(--faint);pointer-events:none}
+.mapNote{display:grid;place-items:center;height:100%;margin:0;padding:20px;text-align:center;color:var(--soft);font:14px var(--mono)}
+.orb .n circle{fill:var(--node);stroke:var(--rim);stroke-width:1.5}
+.orb .n:hover circle{stroke:var(--gold)}
+.orb .n.sel circle{fill:var(--active);stroke:var(--gold);stroke-width:3}
+.orb .n:focus-visible circle{stroke:var(--gold);stroke-width:3}
+.orb .n{outline:none;cursor:pointer}
+.orb .n .g{fill:var(--gold);font:22px var(--serif);text-anchor:middle}
+.orb .n .l{fill:var(--ink);font:15px var(--serif);text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.orb line{stroke:var(--rim)}.orb line.hot{stroke:var(--gold);stroke-width:2.5}
+.orb .elab{font:11px var(--mono);fill:var(--faint);text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.orb .ring{fill:none;stroke:var(--line-strong);stroke-dasharray:2 6}
+@media (max-width:640px){
+  .mapModes>[role=group]{width:100%}.mapModes>[role=group] button{flex:1}
+  .styleSwitch{width:100%;margin-top:6px}.styleSwitch button{flex:1;padding:6px 4px;min-height:36px}
+  .sky.alt{height:440px}
+  .mapHint{display:none}
+}

@@ -1,7 +1,9 @@
 // LexAnvaya · shared site shell: the search palette (Ctrl K, / or the header button).
 // The index is static and tiny, so search needs no server and no download.
 (() => {
-  const C = 'constitution.html', X = 'extortion.html';
+  // Links resolve from this script's folder, so search also works on the 404 page at any depth.
+  const ROOT = (document.currentScript?.src || location.href).replace(/[^/]*$/, '');
+  const C = ROOT+'constitution.html', X = ROOT+'extortion.html';
   // [glyph, title, where, href, extra search words]
   const INDEX = [
     ['§','Article 21A · Right to education','Constitution',C+'#reader:0','21a education six fourteen children free compulsory'],
@@ -46,8 +48,8 @@
   }
   function go(href){
     dlg.close();
-    const [page, hash] = href.split('#');
-    if (location.pathname.endsWith('/'+page) || (page==='index.html' && /\/$/.test(location.pathname))) {
+    const url = new URL(href, location.href), hash = url.hash.slice(1);
+    if (url.pathname === location.pathname) {
       location.hash = hash; dispatchEvent(new HashChangeEvent('hashchange'));
     } else location.href = href;
   }
