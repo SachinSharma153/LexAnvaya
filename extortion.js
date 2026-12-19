@@ -87,13 +87,6 @@ const links = [
 ].map(([a,b,label]) => [idx(a), idx(b), label]);
 const evidenceLinks = new Set([idx('balaji'), idx('nayak'), idx('dhananjay')]);
 
-// Positions for desktop (800 × 460) and phone (360 × 520) layouts.
-const desk = {'308-1':[400,230],'308-3':[200,110],'308-4':[150,230],'308-6':[200,350],'308-2':[600,110],'308-5':[650,230],'308-7':[600,350],
-  '303':[320,48],'351':[480,48],'3-5':[400,402],'balaji':[290,322],'nayak':[512,322],'dhananjay':[740,160]};
-const mobile = {'308-1':[180,250],'308-3':[70,140],'308-4':[70,250],'308-6':[70,360],'308-2':[290,140],'308-5':[290,250],'308-7':[290,360],
-  '303':[70,40],'351':[290,40],'3-5':[180,470],'balaji':[180,370],'nayak':[180,140],'dhananjay':[180,40]};
-const phone = matchMedia('(max-width: 600px)');
-
 // Path mode: choose what was feared and whether property was delivered.
 const ladder = {injury:{yes:'308-2',no:'308-3'}, death:{yes:'308-5',no:'308-4'}, accusation:{yes:'308-7',no:'308-6'}};
 let fear = 'death', delivered = 'no';
@@ -135,47 +128,19 @@ function action(label, fn){const b=document.createElement('button');b.type='butt
 function show(next){view=next;history.replaceState(null,'','#'+next);render()}
 function pick(i){selected=i;if(mapMode==='path')mapMode='focus';render()}
 
-function points(){
-  const base = records.map(r => { const [x,y]=(phone.matches?mobile:desk)[r.id]; return {x,y}; });
-  if(mapMode!=='focus') return base;
-  const c = phone.matches ? {x:180,y:250} : {x:400,y:225};
-  const near = links.filter(([a,b])=>a===selected||b===selected).map(([a,b])=>a===selected?b:a);
-  return base.map((p,i)=>{
-    if(i===selected) return c;
-    const n = near.indexOf(i); if(n<0) return p;
-    const t = Math.PI*2*n/near.length - Math.PI/2;
-    return phone.matches ? {x:c.x+112*Math.cos(t), y:c.y+150*Math.sin(t)} : {x:c.x+250*Math.cos(t), y:c.y+150*Math.sin(t)};
-  });
-}
-
 const mapNodes = records.map(r=>({name:r.name, glyph:r.icon}));
+const nodeClass = i => `${records[i].stage||records[i].kind||''} ${known.has(records[i].id)?'known':''}`;
 function mapView(){
-  if(LexMap.style!=='atlas') return `<div class="panelhead">Section 308 web <span>${records.length} records</span></div><div class="mapModes">${LexMap.bar()}</div><div class="sky alt" id="altMap"></div><div class="legend">${LexMap.hint()}</div>`;
-  const p = points(), target = idx(ladder[fear][delivered]);
-  const near = new Set([selected]); links.forEach(([a,b])=>{if(a===selected)near.add(b);if(b===selected)near.add(a)});
-  const lines = links.map(([a,b])=>{
-    if(mapMode==='focus'&&a!==selected&&b!==selected) return '';
-    const traced = mapMode==='path' && ((a===target&&b===idx('308-1'))||(b===target&&a===idx('308-1')));
-    const [s,e] = traced ? [idx('308-1'),target] : [a,b];
-    return `<line class="edge ${traced?'traced':''} ${evidenceLinks.has(a)?'caseLine':''}" x1="${p[s].x}" y1="${p[s].y}" x2="${p[e].x}" y2="${p[e].y}"/>`;
-  }).join('');
-  const nodes = records.map((r,i)=>{
-    if(mapMode==='focus'&&!near.has(i)) return '';
-    const dim = mapMode==='path' && i!==target && i!==idx('308-1') ? ' dim' : '';
-    const lx = phone.matches ? Math.max(60,Math.min(300,p[i].x))-p[i].x : 0;
-    return `<g tabindex="0" role="button" aria-label="${esc(r.name)}" data-node="${i}" class="star ${i===selected?'selected':''} ${r.stage||r.kind||''}${dim} ${known.has(r.id)?'known':''}" transform="translate(${p[i].x} ${p[i].y})"><circle r="26"/><text class="glyph" y="8">${r.icon}</text><text class="nodeLabel" x="${lx}" y="48">${esc(r.name)}</text></g>`;
-  }).join('');
-  const pill = mapMode==='world' ? (()=>{const a=p[idx('balaji')],b=p[idx('308-4')];const x=b.x+(a.x-b.x)*.6,y=b.y+(a.y-b.y)*.6;return `<g class="evPill" id="balajiEdge" role="button" tabindex="0" aria-label="Inspect Balaji Traders evidence" transform="translate(${x} ${y})"><rect x="-50" y="-14" width="100" height="28" rx="12"/><text y="5" text-anchor="middle">Evidence ↗</text></g>`})() : '';
+  const target = idx(ladder[fear][delivered]);
   const modes = ['world','focus','path'].map(m=>`<button data-mode="${m}" aria-pressed="${m===mapMode}">${m==='path'?'Which sub-section?':m}</button>`).join('');
-  const vb = phone.matches ? '0 0 360 520' : '0 0 800 460';
   const choose = (name,value,label,current)=>`<button data-${name}="${value}" aria-pressed="${value===current}">${label}</button>`;
   const legend = mapMode==='path'
     ? `<div class="chooser"><p><strong>1. What was the person put in fear of?</strong></p>${choose('fear','injury','Any injury',fear)}${choose('fear','death','Death or grievous hurt',fear)}${choose('fear','accusation','Accusation of a grave offence',fear)}
        <p><strong>2. Was property handed over because of the fear?</strong></p>${choose('delivered','yes','Yes, delivered',delivered)}${choose('delivered','no','No, nothing delivered',delivered)}
        <p class="verdict" aria-live="polite">→ <strong>${esc(records[target].name)}</strong> · ${esc(records[target].title.split('·')[1].trim())}. <button id="openTarget" type="button">Open record</button></p></div>`
-    : mapMode==='focus' ? 'Select a neighbor to center its connections.' : '<span class="key"><i class="k attempt"></i>Attempt stage · no delivery needed</span><span class="key"><i class="k completed"></i>Completed · delivery needed</span><span class="key"><i class="k case"></i>Judgment</span>';
-  return `<div class="panelhead">Section 308 web <span>${records.length} records</span></div><div class="mapModes"><div role="group" aria-label="Map layout">${modes}</div>${LexMap.bar()}</div>
-    <div class="sky"><svg viewBox="${vb}" aria-label="Map of section 308 and connected records">${lines}${pill}${nodes}</svg></div><div class="legend">${legend}</div>`;
+    : mapMode==='focus' ? 'Select a neighbour to centre its connections.' : '<span class="key"><i class="k attempt"></i>Attempt stage · no delivery needed</span><span class="key"><i class="k completed"></i>Completed · delivery needed</span><span class="key"><i class="k case"></i>Judgment</span> <button id="balajiEdge" type="button">Balaji Traders evidence ↗</button>';
+  return `<div class="panelhead">Section 308 web <span>${records.length} records</span></div><div class="mapModes"><div role="group" aria-label="Map layout">${modes}</div></div>
+    <div class="sky m3dSlot" id="map3d"></div><div class="legend">${legend}</div>`;
 }
 
 function readerView(){
@@ -243,14 +208,12 @@ function render(){
   document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.onclick=()=>show(b.dataset.view)});
   $('related').replaceChildren(...links.filter(([a,b])=>a===selected||b===selected).map(([a,b,label])=>
     action(`${records[a].name} ${label} ${records[b].name}${evidenceLinks.has(a)?' ↗':''}`, ()=>{ if(evidenceLinks.has(a)) { evidence(a); return; } selected = a===selected?b:a; if(mapMode==='path')mapMode='focus'; show('map'); })));
-  document.querySelectorAll('[data-node]').forEach(n=>{const go=()=>pick(Number(n.dataset.node));n.onclick=go;n.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();go();document.querySelector('.star.selected')?.focus()}}});
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mapMode=b.dataset.mode;if(mapMode==='path')selected=idx(ladder[fear][delivered]);render();document.querySelector('[data-mode][aria-pressed="true"]').focus()});
   document.querySelectorAll('[data-fear]').forEach(b=>b.onclick=()=>{fear=b.dataset.fear;selected=idx(ladder[fear][delivered]);render();document.querySelector(`[data-fear="${fear}"]`).focus()});
   document.querySelectorAll('[data-delivered]').forEach(b=>b.onclick=()=>{delivered=b.dataset.delivered;selected=idx(ladder[fear][delivered]);render();document.querySelector(`[data-delivered="${delivered}"]`).focus()});
-  if($('altMap')) LexMap.mount($('altMap'),{nodes:mapNodes,links,selected,onPick:pick});
-  LexMap.bind(render);
+  if($('map3d')) LexMap3D.mount($('map3d'),{nodes:mapNodes,links,selected,mode:mapMode,traced:mapMode==='path'?[[idx('308-1'),idx(ladder[fear][delivered])]]:[],cls:nodeClass,onPick:pick});
   if($('openTarget')) $('openTarget').onclick=()=>show('reader');
-  if($('balajiEdge')){const ev=()=>evidence(idx('balaji'));$('balajiEdge').onclick=ev;$('balajiEdge').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();ev()}}}
+  if($('balajiEdge')){const ev=()=>evidence(idx('balaji'));$('balajiEdge').onclick=ev}
   if($('select')) $('select').onchange=e=>{selected=Number(e.target.value);render()};
   document.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{chosenWord=Number(b.dataset.word);render();document.querySelector(`[data-word="${chosenWord}"]`).focus()});
   if($('concordQuery')){ $('concordQuery').oninput=e=>{concordQuery=e.target.value;drawRows()}; drawRows(); }
@@ -262,5 +225,4 @@ addEventListener('hashchange',()=>{readHash();render();$('panel').scrollIntoView
 $('read').onclick = ()=>show('reader');
 $('known').onchange = e=>{const id=records[selected].id;e.target.checked?known.add(id):known.delete(id);try{localStorage.setItem('lexanvaya.308.known',JSON.stringify([...known]))}catch{};render()};
 $('closeEvidence').onclick = ()=>$('evidence').close();
-phone.addEventListener('change',()=>{if(view==='map')render()});
 render();

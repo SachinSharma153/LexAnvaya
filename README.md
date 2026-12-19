@@ -6,7 +6,7 @@ An Indian law atlas: a static HTML/JS site for exploring statutes, amendments an
 - `constitution.html`: the constitutional atlas (Map, Reader, "Ask the atlas") and the IPC ↔ BNS murder-exceptions finder (`#compare`).
 - `extortion.html`: the BNS section 308 (extortion) collection.
 - `atlas.css`: the design system (colour tokens for light and dark, type, layout). `collection.css` adds collection components.
-- `mapstyles.js`: the map style switcher shown above every map: Atlas (default, hand-placed SVG), Orbit 3D (no library), 3D world and Force. The last two load `vendor/` libraries only when picked.
+- `map3d.js`: the 3D map used by every collection: a force layout in three dimensions, drag to turn, scroll or pinch to zoom, particles flowing along the selected links, and World, Focus and Path modes. No library.
 - `404.html`, `robots.txt`, `sitemap.xml`: site basics for GitHub Pages and search engines.
 - `site.js`: the shared search palette (Ctrl K or `/`). Its index is a short static list at the top of the file; add new records there.
 
