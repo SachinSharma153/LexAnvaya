@@ -1,10 +1,13 @@
 // LexAnvaya · shared site shell: the search palette (Ctrl K, / or the header button).
-// The index is static and tiny, so search needs no server and no download.
+// The index is small and built in the browser from the collection data files, so search needs no server.
 (() => {
   // Links resolve from this script's folder, so search also works on the 404 page at any depth.
   const ROOT = (document.currentScript?.src || location.href).replace(/[^/]*$/, '');
-  const C = ROOT+'constitution.html', X = ROOT+'extortion.html';
+  const C = ROOT+'constitution.html';
+  // Statute collections: search entries come from each data file, loaded the first time search opens.
+  const COLLECTIONS = ['bns-308'];
   // [glyph, title, where, href, extra search words]
+  // Hand-written entries for pages that have no collection data file yet.
   const INDEX = [
     ['§','Article 21A · Right to education','Constitution',C+'#reader:0','21a education six fourteen children free compulsory'],
     ['✦','86th Amendment, 2002','Constitution',C+'#reader:1','eighty sixth amendment inserted 21a replaced 45'],
@@ -12,24 +15,28 @@
     ['§','Article 21 · Life and personal liberty','Constitution',C+'#reader:3','21 life liberty procedure established by law'],
     ['⚖','Instructor Welfare Assn. v. State of U.P. (2026)','Constitution · judgment',C+'#reader:5','case supreme court commencement 2010'],
     ['↔','Murder exceptions · IPC 300 ↔ BNS 101','IPC ↔ BNS finder',C+'#compare','ipc 300 bns 101 murder culpable homicide exceptions provocation sudden fight private defence consent premchand'],
-    ['§','BNS 308(1) · Definition of extortion','BNS 308 · IPC 383',X+'#reader:308-1','308 1 ipc 383 extortion definition fear injury dishonestly induces'],
-    ['§','BNS 308(2) · Punishment for extortion','BNS 308 · IPC 384',X+'#reader:308-2','308 2 ipc 384 punishment seven years'],
-    ['§','BNS 308(3) · Fear of injury in order to extort','BNS 308 · IPC 385',X+'#reader:308-3','308 3 ipc 385 attempt putting fear'],
-    ['§','BNS 308(4) · Fear of death or grievous hurt to extort','BNS 308 · IPC 387',X+'#reader:308-4','308 4 ipc 387 attempt death grievous hurt'],
-    ['§','BNS 308(5) · Extortion by fear of death or grievous hurt','BNS 308 · IPC 386',X+'#reader:308-5','308 5 ipc 386 death grievous hurt'],
-    ['§','BNS 308(6) · Fear of accusation to extort','BNS 308 · IPC 389',X+'#reader:308-6','308 6 ipc 389 attempt accusation offence'],
-    ['§','BNS 308(7) · Extortion by threat of accusation','BNS 308 · IPC 388',X+'#reader:308-7','308 7 ipc 388 accusation'],
-    ['↔','BNS 303 · Theft','BNS 308 · linked record',X+'#reader:303','303 ipc 378 379 theft'],
-    ['↔','BNS 351 · Criminal intimidation','BNS 308 · linked record',X+'#reader:351','351 ipc 503 506 intimidation threat'],
-    ['↔','BNS 3(5) · Common intention','BNS 308 · linked record',X+'#reader:3-5','3 5 ipc 34 common intention'],
-    ['⚖','M/s Balaji Traders v. State of U.P.','BNS 308 · case',X+'#reader:balaji','balaji traders case 2025 delivery property'],
-    ['⚖','R.S. Nayak v. A.R. Antulay','BNS 308 · case',X+'#reader:nayak','nayak antulay case bribery fear'],
-    ['⚖','Dhananjay v. State of Bihar','BNS 308 · case',X+'#reader:dhananjay','dhananjay bihar case'],
-    ['≡','IPC ↔ BNS table for extortion','BNS 308 · tool',X+'#concordance','concordance table ipc bns punishment cognizable bailable'],
-    ['?','Practice problems on extortion','BNS 308 · tool',X+'#practice','practice quiz problems drill']
   ];
   const norm = s => s.toLowerCase().replace(/[§().,·↔]/g,' ').replace(/\s+/g,' ').trim();
-  const hay = INDEX.map(e => norm(e[1]+' '+e[2]+' '+e[4]));
+  let hay = INDEX.map(e => norm(e[1]+' '+e[2]+' '+e[4]));
+  function addCollection(c){
+    const page = ROOT+c.page;
+    for (const r of c.records) {
+      const where = r.where || (r.kind==='case' ? c.short+' · case' : c.short+(r.ipc ? ' · IPC '+r.ipc : ''));
+      INDEX.push([r.icon, r.title, where, page+'#reader:'+r.id, [r.id.replace(/-/g,' '), r.ipc?'ipc '+r.ipc:'', r.keywords||''].join(' ')]);
+    }
+    if (c.concordance?.search) { const [g,t,w] = c.concordance.search; INDEX.push([g,t,c.short+' · tool',page+'#concordance',w]); }
+    if (c.practice?.search) { const [g,t,w] = c.practice.search; INDEX.push([g,t,c.short+' · tool',page+'#practice',w]); }
+  }
+  let loading;
+  function loadCollections(){
+    return loading ||= Promise.all(COLLECTIONS.map(id => window.LexCollections?.[id] ? null : new Promise(ok => {
+      const s = document.createElement('script'); s.src = ROOT+'collections/'+id+'.js'; s.onload = s.onerror = ok; document.head.append(s);
+    }))).then(() => {
+      COLLECTIONS.forEach(id => window.LexCollections?.[id] && addCollection(window.LexCollections[id]));
+      hay = INDEX.map(e => norm(e[1]+' '+e[2]+' '+e[4]));
+      if (input) search(input.value);
+    });
+  }
   const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 
@@ -69,7 +76,7 @@
   }
   function open(q=''){
     if (!dlg) build();
-    input.value = q; search(q);
+    input.value = q; search(q); loadCollections();
     if (!dlg.open) dlg.showModal();
     input.focus();
   }
@@ -81,6 +88,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => open(b.dataset.search || '')));
     const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+    // Home cards show how many records the reader has ticked in each collection.
+    document.querySelectorAll('[data-progress]').forEach(el => { try { const n = JSON.parse(localStorage.getItem('lexanvaya.known.'+el.dataset.progress) || (el.dataset.progress==='bns-308' && localStorage.getItem('lexanvaya.308.known')) || '[]').length; if (n) { el.textContent = n+' ticked'; el.hidden = false; } } catch {} });
     document.querySelectorAll('.searchBtn kbd').forEach(k => k.textContent = mac ? '⌘ K' : 'Ctrl K');
   });
 })();

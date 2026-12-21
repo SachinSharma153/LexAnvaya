@@ -39,3 +39,7 @@
 }
 
 .illus{margin:8px 0 18px}.illus summary{cursor:pointer;color:var(--link);padding:8px 0}.illus p{font-size:15px;margin:6px 0}
+
+/* Review line and error report link under each record. */
+.recordFoot{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+.report{display:inline-block;margin-top:6px;font-size:13px}
