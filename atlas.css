@@ -224,6 +224,7 @@ footer.site a{color:var(--soft)}
 /* Phone */
 @media (max-width:640px){
   :root{--header:auto}
+  html{scroll-padding-top:112px} /* the header wraps to two rows here */
   header.site{flex-wrap:wrap;height:auto;padding:10px 14px 0;gap:8px 10px}
   .brand{font-size:19px}.brand b{width:28px;height:28px;font-size:17px}
   .sitenav{order:3;width:calc(100% + 28px);margin:0 -14px;padding:0 10px 6px;overflow-x:auto;scrollbar-width:none}

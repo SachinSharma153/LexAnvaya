@@ -30,13 +30,42 @@ const questions=[
  ['What does Article 45 cover?',2,'This directive describes the State’s aim. This passage alone does not establish an individual remedy.'],
  ['What did the 86th Amendment change about Articles 21A and 45?',1,'These two sections identify the textual changes. They do not resolve questions of implementation.']
 ];
+// Opening cards for the education topic, in the format described at the top of intro.js.
+const educationIntro=[
+ {title:['3 Promises of','Article 21A'],icon:'book',
+  points:[
+   ['Education is free and compulsory.','The text uses both words together, and requires the State to provide it.'],
+   ['It covers ages six to fourteen.','Younger children come under Article 45, the directive on early childhood care.'],
+   ['The duty is on the State.','The Article speaks to the State, which decides the manner by law. The text alone does not settle an individual admission dispute.']],
+  twist:['Date twist','The amendment dates from 2002, but Article 21A took effect only on 1 April 2010.'],
+  quote:{kind:'official',label:'Article 21A',text:records[0].quote,meaning:'One sentence carries the promise, the children it covers and their ages.',source:records[0].source,sourceLabel:'Official Constitution text'},
+  ask:{text:'Read the Article 21A folio.',to:'reader:0'},next:'Card 2: what did 2002 change?'},
+ {title:['3 Changes Made by the','86th Amendment'],icon:'pen',
+  points:[
+   ['Article 21A was added.','Section 2 placed the right to education immediately after Article 21, on life and personal liberty.'],
+   ['Article 45 was replaced.','Section 3 swapped the old directive on schooling up to fourteen for one on early childhood care up to six.'],
+   ['Parents gained a duty.','Section 4 added Article 51A(k): a parent or guardian is to provide opportunities for education between six and fourteen.']],
+  twist:['Age twist','Article 45 now ends at six, which is where Article 21A begins.'],
+  quote:{kind:'official',label:'Article 45',text:records[2].quote,meaning:'“Shall endeavour” states an aim. This passage alone does not establish an individual remedy.',source:records[2].source,sourceLabel:'Official Constitution text'},
+  ask:{text:'Read the Article 45 folio.',to:'reader:2'},next:'Card 3: what did the Court say in 2026?'},
+ {title:['3 Facts from the','2026 Judgment'],icon:'pillars',
+  points:[
+   ['It dates the right.','Paragraph 3 says Article 21A was inserted with effect from 1 April 2010.'],
+   ['It names the source.','The same paragraph identifies section 2 of the Eighty-sixth Amendment as the provision that inserted it.'],
+   ['The dispute was about pay.','The case concerned instructors’ pay. The paragraph is constitutional background to that dispute.']],
+  twist:['Limits twist','Paragraph 3 supplies no school admission criteria, so do not cite it for a child’s place in a chosen school.'],
+  quote:{kind:'case',label:'Instructor Welfare Assn. (2026), ¶3 · awaiting review',text:judgment.quote,meaning:'Use this passage for the commencement date.',source:judgment.source,sourceLabel:'Official judgment'},
+  ask:{text:'Read the case folio.',to:'reader:'+caseIndex},next:'Open the education map',to:'map'}
+];
 const $=id=>document.getElementById(id);
-let selected=0,view='map';
-// Deep links: #map, #reader, #compare, or #reader:2 to open a record by position.
-function readHash(){const [v,r]=location.hash.slice(1).split(':');if(['map','reader','compare'].includes(v))view=v;const n=Number(r);if(r&&records[n])selected=n}
+let selected=0,view='intro';
+// Deep links: #intro, #map, #reader, #compare, or #reader:2 to open a record by position.
+function readHash(){const [v,r]=location.hash.slice(1).split(':');if(['intro','map','reader','compare'].includes(v))view=v;const n=Number(r);if(r&&records[n])selected=n}
 readHash();
 function pick(index){if(mapMode==='path')mapMode='focus';selected=index;render()}
 function show(next){view=next;history.replaceState(null,'','#'+next);render()}
+// Prompts on the introduction cards: a view, or 'reader:<position>' for a record.
+function go(to){const [v,r]=to.split(':');if(r)selected=Number(r);show(v);$('panel').scrollIntoView({block:'start'})}
 function action(label,fn){const button=document.createElement('button');button.textContent=label;button.onclick=fn;return button}
 let mapMode='world';
 let traceStep=0;
@@ -65,8 +94,10 @@ function map(){
 function folio(r){return `<div class="paper"><label>Folio &nbsp;<select id="select">${records.map((v,i)=>`<option value="${i}" ${i===selected?'selected':''}>${v.name}</option>`).join('')}</select></label><h2>${r.title}</h2>${r.citation?`<p>${r.citation}</p>`:''}${r.quote?`<h3>Source excerpt</h3><blockquote>${r.quote}</blockquote>`:''}<h3>Editorial note</h3><p>${r.note}</p><a href="${r.source}" target="_blank" rel="noopener">Read official source ↗</a></div>`}
 function educationComparison(){return `<div class="paper"><h2>Article 45 through time</h2><p>Editorial comparison of the directive before and after section 3 of the Eighty-sixth Amendment.</p><div class="pair"><section><h3>Earlier provision</h3><p>The directive called for free and compulsory education up to age fourteen within ten years of the Constitution’s commencement.</p></section><section><h3>Replacement provision</h3><p>The revised directive focuses on early childhood care and education for children below six.</p></section></div><a href="${amendment}" target="_blank" rel="noopener">Read amendment and statement of reasons ↗</a></div>`}
 function render(){
- const r=records[selected];$('panel').innerHTML=view==='map'?map():view==='reader'?folio(r):finderView();
- document.body.classList.toggle("comparing",view==="compare");
+ const r=records[selected];
+ if(view==='intro')LexIntro.mount($('panel'),{label:'Right to education',slides:educationIntro,onGo:go});
+ else $('panel').innerHTML=view==='map'?map():view==='reader'?folio(r):finderView();
+ document.body.classList.toggle("comparing",view==="compare"||view==="intro");
  if(view==="compare")mountFinder();
  $('name').textContent=r.name;$('summary').textContent=r.note;
  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.onclick=()=>show(b.dataset.view)});
