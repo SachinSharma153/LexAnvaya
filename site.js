@@ -86,6 +86,8 @@
     if ((e.key==='k' && (e.ctrlKey||e.metaKey)) || (e.key==='/' && !typing && !document.querySelector('dialog[open]'))) { e.preventDefault(); open(); }
   });
   document.addEventListener('DOMContentLoaded', () => {
+    const head = document.querySelector('header.site');
+    if (head) { const mark = () => head.classList.toggle('scrolled', scrollY > 4); addEventListener('scroll', mark, {passive:true}); mark(); }
     document.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => open(b.dataset.search || '')));
     const mac = /Mac|iPhone|iPad/.test(navigator.platform);
     // Home cards show how many records the reader has ticked in each collection.
