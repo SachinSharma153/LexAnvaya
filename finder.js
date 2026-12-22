@@ -9,10 +9,37 @@ const exceptions = [
   {title:'Sudden fight', phrase:'heat of passion', note:'Both require a sudden fight following a sudden quarrel, without premeditation. Taking undue advantage or acting cruelly or unusually falls outside this exception.'},
   {title:'Consent to risk of death', phrase:'above the age of eighteen years', note:'Both address a person above eighteen consenting to suffer death or take its risk. Compare the illustrations too: the IPC describes a person under eighteen and the BNS describes a child.'}
 ];
+// Opening cards for the murder exceptions topic, in the format described at the top of intro.js.
+const murderIntro = [
+  {title:['3 Basics of the','Murder Exceptions'], icon:'door',
+   points:[
+    ['They lower the offence.','When an exception applies, the killing is culpable homicide not amounting to murder.'],
+    ['There are five of them.','Provocation, private defence, public servants, sudden fight and consent.'],
+    ['The section number changed.','IPC 300 is now BNS 101. The five exceptions keep the same order.']],
+   twist:['Wording twist','Same subject does not mean same text. The illustrations on consent differ: the IPC describes a person under eighteen, the BNS a child.'],
+   quote:{kind:'official', label:'BNS 101, Exception 2', text:exceptions[1].phrase, meaning:'A killing planned in advance falls outside this exception.', source:bnsPdf, sourceLabel:'India Code'},
+   ask:{text:'Compare old and new wording.', to:'finder:2'}, next:'Card 2: when does self-control matter?'},
+  {title:['3 Exceptions About','Going Too Far'], icon:'shield',
+   points:[
+    ['Grave and sudden provocation.','The person must have lost self-control. Provocation they went looking for does not count.'],
+    ['Exceeding private defence.','A real defence, used in good faith, that goes beyond its legal limits without intending more harm than necessary.'],
+    ['Public servant exceeding powers.','The official must believe in good faith that the act is lawful and necessary for the duty, and bear no ill-will.']],
+   twist:['Proviso twist','A lawful act by a public servant, or lawful private defence, cannot be relied on as the provocation.'],
+   quote:{kind:'official', label:'BNS 101, Exception 1', text:exceptions[0].phrase, meaning:'Both words matter: serious enough, and without warning.', source:bnsPdf, sourceLabel:'India Code'},
+   ask:{text:'Compare the provocation exception.', to:'finder:1'}, next:'Card 3: when is a fight not murder?'},
+  {title:['3 Checks on','Fights and Consent'], icon:'people',
+   points:[
+    ['Was the fight truly sudden?','It must follow a sudden quarrel, with no premeditation.'],
+    ['Did the offender take undue advantage?','Taking undue advantage, or acting in a cruel or unusual way, takes the case outside the sudden fight exception.'],
+    ['Was the person who consented over eighteen?','The consent exception covers a person above eighteen who suffers death, or takes the risk of it, by their own consent.']],
+   twist:['Old case twist','Premchand (2023) applied Exception 4 under IPC 300. It predates the BNS, so using it for BNS 101 needs separate legal review.'],
+   quote:{kind:'official', label:'BNS 101, Exception 4', text:exceptions[3].phrase, meaning:'The exception is for tempers that flare in the moment.', source:bnsPdf, sourceLabel:'India Code'},
+   ask:{text:'Compare the sudden fight exception.', to:'finder:4'}, next:'Open the consent exception', to:'finder:5'}
+];
 let chosenException = 4;
 function finderView() {
-  return `<section class="paper finder"><small>CRIMINAL LAW</small><h2>IPC–BNS section finder</h2>
-    <p>Explore the five exceptions to murder. When an exception applies, the offence is culpable homicide not amounting to murder.</p>
+  return `<div id="topicIntro"></div><section class="paper finder"><small>CRIMINAL LAW</small><h2>IPC–BNS section finder</h2>
+    <p>Search the five exceptions to murder and read the old and new wording side by side.</p>
     <label for="sectionQuery">Find a provision</label><input type="search" id="sectionQuery" placeholder="Try IPC 300, BNS 101 or sudden fight">
     <p id="matchCount" role="status"></p><div id="matches"></div><div id="comparison"></div>
     <details><summary>Constitutional comparison · Article 45</summary>${educationComparison()}</details></section>`;
@@ -50,6 +77,11 @@ function drawMatches() {
     <a href="${premchand}" target="_blank" rel="noopener">Read the Court’s reasoning ↗</a></section>`:''}`;
 }
 function mountFinder(){
+  // Card prompts open an exception in the finder below the cards.
+  LexIntro.mount($('topicIntro'),{label:'Murder exceptions',slides:murderIntro,onGo:to=>{
+    $('sectionQuery').value='';chosenException=Number(to.split(':')[1]);drawMatches();
+    $('comparison').scrollIntoView({block:'start'});$('matches').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  }});
   $('sectionQuery').oninput=drawMatches;
   drawMatches();
 }

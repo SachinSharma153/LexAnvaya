@@ -3,6 +3,7 @@
 // Record fields: id, name, title, icon, status (official | derived | secondary | review), note, source.
 //   Statute: bns (bare text), ipc (old section), stage, illustrations, checked (date checked against the official text).
 //   Case: kind:'case', citation, quote, quote2, limit, review:{by, date} once a lawyer has checked it.
+//   intro: the opening cards, in the format described at the top of intro.js.
 //   Search: keywords (extra words), where (label in search results).
 (() => {
 const BNS_PDF = 'https://indiacode.gov.in/act/4bb3e636-ed67-4731-8fb1-7ebfd83e1584/sections?f.identifier_collection=SECTION,equals&f.act_id=AC_CEN_5_23_00048_2023-45_1719292564123,equals&spc.sf=dc.identifier.order_number&spc.sd=ASC&spc.page=31';
@@ -81,6 +82,32 @@ const BALAJI_PDF = 'https://api.sci.gov.in/supremecourt/2024/57155/57155_2024_3_
    quote2:'Whereas offence of extortion is carried out by over-powering the will of the owner; in commission of an offence of theft the offender’s intention is always to take without that person’s consent.',
    limit:'The wording is read from Indian Kanoon’s reproduction of the judgment, not yet from a Supreme Court copy. Balaji Traders (2025) distinguished it because it concerned IPC 384, not IPC 387.',
    source:DHANANJAY_TEXT}
+  ],
+  intro: [
+    {title:['3 Tests of','Extortion'], icon:'handover',
+     points:[
+      ['Fear is created on purpose.','The person must actually be put in fear of injury, to themselves or to someone else. Offering a benefit is not enough.'],
+      ['The inducement is dishonest.','The fear must be the reason the person gives in, and the aim must be wrongful gain or wrongful loss.'],
+      ['The victim hands something over.','Property, a valuable security, or a signed or sealed paper that can become one. If the offender simply takes it, think of theft instead.']],
+     twist:['Attempt twist','Nothing handed over? Putting someone in fear in order to extort is still punished, under 308(3), 308(4) or 308(6).'],
+     quote:{kind:'official', label:'BNS 308(1)', text:'thereby dishonestly induces the person so put in fear to deliver to any person any property', meaning:'Fear comes first, and delivery happens because of it.', source:BNS_PDF, sourceLabel:'India Code'},
+     ask:{text:'Read 308(1) word by word.', to:'reader:308-1'}, next:'Card 2: which fear costs 10 years?'},
+    {title:['3 Fears That Set','the Sentence'], icon:'scales',
+     points:[
+      ['Any injury.','Property delivered: 308(2), up to 7 years, or fine, or both. Not delivered: 308(3), up to 2 years, or fine, or both.'],
+      ['Death or grievous hurt.','Property delivered: 308(5), up to 10 years and fine. Not delivered: 308(4), up to 7 years and fine.'],
+      ['Accusation of a grave offence.','Property delivered: 308(7). Not delivered: 308(6). Both carry up to 10 years and fine.']],
+     twist:['Case twist','In Balaji Traders (2025) the Supreme Court held that IPC 387 needs no delivery of property. Its link to 308(4), the matching BNS provision, awaits legal review.'],
+     quote:{kind:'official', label:'BNS 308(4)', text:'puts or attempts to put any person in fear of death or of grievous hurt', meaning:'Even an attempt to create this fear is covered, if it is done in order to extort.', source:BNS_PDF, sourceLabel:'India Code'},
+     ask:{text:'Which sub-section fits your facts?', to:'map:path'}, next:'Card 3: is it theft or extortion?'},
+    {title:['3 Neighbours of','Extortion'], icon:'signpost',
+     points:[
+      ['Theft, section 303.','The offender takes property without consent. In extortion the victim hands it over because of fear.'],
+      ['Criminal intimidation, section 351.','Both use threats, but intimidation needs no property and no dishonesty.'],
+      ['Common intention, section 3(5).','Not a rival offence. It can make each person in a shared plan to extort liable, once the shared plan is proved.']],
+     twist:['Old number twist','The order swapped. IPC 386 is now 308(5), and IPC 387 is now 308(4).'],
+     quote:{kind:'case', label:'Dhananjay v. State of Bihar (2007) · awaiting review', text:'in commission of an offence of theft the offender’s intention is always to take without that person’s consent', meaning:'Decided under IPC 384. Ask who moved the property: the offender or the victim?', source:DHANANJAY_TEXT, sourceLabel:'Indian Kanoon'},
+     ask:{text:'Try the six practice problems.', to:'practice'}, next:'Open the section 308 map', to:'map'}
   ],
   links: [
   ['308-2','308-1','punishes'],['308-3','308-1','attempt stage of'],['308-4','308-1','attempt stage of'],

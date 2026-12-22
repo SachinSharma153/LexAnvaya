@@ -26,10 +26,10 @@ const W = C.words;
 let chosenWord = W ? W.start : 0;
 const revealed = new Set();
 
-const VIEWS = ['map','reader', ...(C.concordance?['concordance']:[]), ...(C.practice?['practice']:[])];
+const VIEWS = [...(C.intro?['intro']:[]), 'map','reader', ...(C.concordance?['concordance']:[]), ...(C.practice?['practice']:[])];
 let selected = Math.max(0, idx(C.start));
-let view = 'map';
-// Deep links: #map, #reader, #concordance, #practice, or #reader:<record id> to open a record.
+let view = VIEWS[0];
+// Deep links: #intro, #map, #reader, #concordance, #practice, or #reader:<record id> to open a record.
 function readHash(){const [v,r]=location.hash.slice(1).split(':');if(VIEWS.includes(v))view=v;if(r&&idx(r)>=0)selected=idx(r)}
 readHash();
 let mapMode = 'world';
@@ -45,6 +45,8 @@ function saveKnown(){try{localStorage.setItem(KEY,JSON.stringify([...known]))}ca
 
 function action(label, fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
 function show(next){view=next;history.replaceState(null,'','#'+next);render()}
+// Prompts on the introduction cards: a view, 'reader:<record id>' or 'map:path' for the chooser.
+function go(to){const [v,r]=to.split(':');if(v==='map'&&r==='path'&&P){mapMode='path';selected=pathTarget()}else if(r&&idx(r)>=0)selected=idx(r);show(v);$('panel').scrollIntoView({block:'start'})}
 function pick(i){selected=i;if(mapMode==='path')mapMode='focus';render()}
 
 // Legal-review line: who checked a record against its source, and when.
@@ -132,8 +134,9 @@ function evidence(i){
 function render(){
   const r = records[selected];
   if (view==='reader') history.replaceState(null,'','#reader:'+r.id);
-  $('panel').innerHTML = view==='map'?mapView():view==='reader'?readerView():view==='concordance'?concordanceView():practiceView();
-  document.body.classList.toggle('comparing', view==='concordance'||view==='practice');
+  if (view==='intro') LexIntro.mount($('panel'), {label:C.short, slides:C.intro, onGo:go});
+  else $('panel').innerHTML = view==='map'?mapView():view==='reader'?readerView():view==='concordance'?concordanceView():practiceView();
+  document.body.classList.toggle('comparing', view==='intro'||view==='concordance'||view==='practice');
   $('name').textContent = r.name; $('summary').textContent = r.note; $('seal').textContent = r.icon;
   $('status').innerHTML = badge(r);
   $('known').checked = known.has(r.id);
